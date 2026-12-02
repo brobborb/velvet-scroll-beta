@@ -37,7 +37,7 @@ if(t.fixed)set(t.fixed);else if(t.light&&t.dark){var mq=matchMedia('(prefers-col
 <body>
 <main>
 <h1>Privacy</h1>
-<p class="meta">Velvet Scroll website and browser extension · Updated 10 November 2026</p>
+<p class="meta">Velvet Scroll website and browser extension · Updated 2 December 2026</p>
 
 <div class="box"><p><strong>In short:</strong> your books, reading positions and settings stay in your own browser. Velvet Scroll has no accounts, no advertising and no server that receives your library. The website counts visits anonymously, without cookies (see <a href="#website">The website</a>); the extensions don’t. The only information it sends anywhere is a book's title and author, and only when you ask it to look up a book's details.</p></div>
 
@@ -60,6 +60,9 @@ if(t.fixed)set(t.fixed);else if(t.light&&t.dark){var mq=matchMedia('(prefers-col
 
 <h2>Adding books from a web address</h2>
 <p>If you use <em>Add from URL</em>, Velvet Scroll downloads the file from the address you enter, straight from your browser, like any other download. That site receives the request, including your IP address, under its own privacy policy. Nothing else is sent. The extension asks your permission before it contacts a site. On the website, books from the free libraries that don't let other websites download their files (such as Project Gutenberg and arXiv) come through fetch.velvetscroll.net, described above, which passes the file straight back without storing it.</p>
+
+<h2>Free books from Project Gutenberg (optional)</h2>
+<p>If you choose <em>Free books from Project Gutenberg</em> and agree to download its list, Velvet Scroll downloads Project Gutenberg's public catalogue of its books (about 5 MB) from Project Gutenberg's official mirror (gutenberg.pglaf.org, or gutenberg.org if the mirror is unavailable) and keeps it in your browser, refreshing it about once a week. On the website, the catalogue comes through fetch.velvetscroll.net, which Cloudflare keeps a copy of for up to a day so readers share one download. Searching happens on your device: your searches are never sent anywhere. When you add a book, only that book is downloaded, from the same mirror, as described under <em>Adding books from a web address</em>.</p>
 
 <h2>Author bios</h2>
 <p>The <em>Details</em> window can show a short bio of a book's author. To find it, Velvet Scroll sends the author's name, and nothing else, to Wikidata (wikidata.org) and Wikipedia (wikipedia.org), the first time you open the details of a book by that author, or when you choose <em>Look up on Wikipedia</em>. In the browser extension this happens only after your browser has asked your permission. The bio is then kept on your device, shared by all that author's books, and included in your backups and Google Drive sync. You can edit or remove it, or write your own. Text from Wikipedia is available under the Creative Commons Attribution-ShareAlike licence and is shown with a link to its article.</p>

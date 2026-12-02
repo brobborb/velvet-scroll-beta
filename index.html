@@ -177,6 +177,9 @@ main.wrap{padding-block:20px 48px;display:flex;flex-direction:column;gap:16px}
 .pgbar input{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;padding:9px 16px;background:var(--bg);color:var(--fg);font-size:15px}
 .pgbar select{flex:none;max-width:42%;border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:var(--bg);color:var(--fg);font-size:14px}
 #pgSt{margin:0}
+.pgask .row{margin-top:14px}
+.pgwhy{margin:8px 0 0;font-size:12px;opacity:.75}
+.pgwhy:empty{display:none}
 #pgSt:empty{display:none}
 .pgres{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;margin:0 -8px;padding:0 8px}
 .pgres::-webkit-scrollbar{display:none}
@@ -1799,6 +1802,7 @@ html.ax-still *,html.ax-still *::before,html.ax-still *::after{transition:none!i
         <li><strong>Check the copyright where you live.</strong> Project Gutenberg’s books are free in the United States, but a few are still under copyright in other countries, including Australia.</li>
       </ul>
       <div class="row"><button class="btn primary" id="pgGo">Download the list</button></div>
+      <p class="hint pgwhy" id="pgWhy" data-noi18n></p>
     </div>
     <div id="pgMain" class="pgmain" hidden>
       <div class="pgbar"><input id="pgQ" type="search" placeholder="Search by title or author" aria-label="Search Project Gutenberg by title or author" autocomplete="off" enterkeyhint="search"><select id="pgLang" aria-label="Language"></select></div>
@@ -3809,7 +3813,7 @@ const PG = (() => {
   function trim(text){
     const out = []; let head = null, I = {};
     for(const r of csv(text)){
-      if(!head){ head = r; r.forEach((k, i) => I[k.trim()] = i); if(I['Text#'] === undefined || I.Title === undefined) throw new Error('not the catalogue'); continue; }
+      if(!head){ head = r; r.forEach((k, i) => I[k.replace(/^\ufeff/, '').trim()] = i); if(I['Text#'] === undefined || I.Title === undefined) throw new Error('not the catalogue'); continue; }
       if(r.length < 4 || (I.Type !== undefined && r[I.Type] !== 'Text')) continue;
       const id = +r[I['Text#']]; if(!id) continue;
       const title = (r[I.Title] || '').replace(/\s*[\r\n]+\s*/g, ': ').replace(/\s+/g, ' ').trim(); if(!title) continue;
@@ -3827,10 +3831,11 @@ const PG = (() => {
   }
   const net = url => IS_EXT || !FETCHER ? fetch(url, {credentials:'omit'}) : fetch(FETCHER + '/?url=' + encodeURIComponent(url), {credentials:'omit'});
   async function download(onProgress){
-    let last = null;
+    const why = [];   // what happened at each address, shown if none works
     for(const url of SRC){
+      const where = new URL(url).hostname.replace(/^www\./, '') + (url.endsWith('.gz') ? '' : ' (csv)');
       try{
-        const r = await net(url); if(!r.ok){ last = new Error('http ' + r.status); continue; }
+        const r = await net(url); if(!r.ok){ why.push(where + ': ' + r.status); continue; }
         const total = +r.headers.get('content-length') || 0, rd = r.body.getReader(), parts = []; let got = 0;
         for(;;){ const {done, value} = await rd.read(); if(done) break; parts.push(value); got += value.length; onProgress && onProgress(got, total); }
         const blob = new Blob(parts), head = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
@@ -3840,9 +3845,10 @@ const PG = (() => {
         const list = trim(text); ts = Date.now(); rows = index(list);
         try{ const c = await caches.open(CACHE); await c.put(KEY, new Response(JSON.stringify({ts, rows:list}), {headers:{'Content-Type':'application/json'}})); }catch(e){}
         LS.set('pgTs', ts); return true;
-      }catch(e){ last = e; }
+      }catch(e){ why.push(where + ': ' + (e.message || e.name || 'failed')); }
     }
-    throw last || new Error('no catalogue');
+    console.warn('Gutenberg catalogue:', why.join(' · '));
+    throw new Error(why.join(' · ') || 'no catalogue');
   }
   async function ensure(onProgress){
     if(loading) return loading;
@@ -3921,7 +3927,7 @@ async function pgLoad(){
     });
     prog.hidden = true; pgShow();
   }catch(e){
-    prog.hidden = true; $('#pgAsk').hidden = false; $('#pgMain').hidden = true;
+    prog.hidden = true; $('#pgAsk').hidden = false; $('#pgMain').hidden = true; $('#pgWhy').textContent = e.message || '';
     toast('Couldn’t download the list of books. Check your connection and try again.');
   }
 }
@@ -8603,7 +8609,7 @@ $('#apLang').onchange = e => { S.lang = e.target.value; applySettings(); const n
 })();
 </script>
 <div id="betaTag" style="position:fixed;left:50%;transform:translateX(-50%);bottom:4px;z-index:2147483647;pointer-events:none;
-font:600 11px/1.6 system-ui,sans-serif;letter-spacing:.06em;padding:0 9px;border-radius:9px;background:#c2410c;color:#fff;opacity:.85">BETA · cf4f925</div>
+font:600 11px/1.6 system-ui,sans-serif;letter-spacing:.06em;padding:0 9px;border-radius:9px;background:#c2410c;color:#fff;opacity:.85">BETA · 3aafab1</div>
 <script>document.title = 'BETA – ' + document.title;</script>
 </body>
 </html>
